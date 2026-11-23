@@ -1,3 +1,4 @@
+# Arquitectura de software
 
 ## Estilo
 **Monolito modular por capas**, ejecutado como una sola aplicación Spring Boot. Se favorece separación de responsabilidades, inyección de dependencias por constructor y DTOs de entrada. No se usan microservicios, frontend ni servicios de IA.
