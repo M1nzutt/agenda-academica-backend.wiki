@@ -1,3 +1,4 @@
+# Alcance y reglas de negocio
 
 ## Alcance funcional
 La versión 1.0 está organizada en tres grupos: **materias** (`Subject`), **actividades** (`Activity`) y **agenda/resumen** (`Agenda`). Los grupos comparten una misma base MongoDB.
