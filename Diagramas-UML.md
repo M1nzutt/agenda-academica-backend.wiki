@@ -1,44 +1,215 @@
-# Vistas de arquitectura UML — especificación pendiente
+# Vistas de arquitectura UML — Diagramas finalizados
 
-**Estado:** se han establecido las cinco vistas requeridas por el docente, pero la entrega obligatoria consiste en **un proyecto nativo `Agenda_Academica.vpp` con elementos editables de Visual Paradigm**. Las imágenes de referencia o las figuras generadas no reemplazan el `.vpp`.
+**Estado:** Las cinco vistas UML están finalizadas y publicadas en GitHub. Se incluyen sus imágenes JPG y el proyecto nativo editable [`[Agenda_Academica.vpp](https://github.com/M1nzutt/agenda-academica-backend/blob/main/docs/Agenda_Academica.vpp)`](https://github.com/M1nzutt/agenda-academica-backend/blob/main/docs/Agenda_Academica.vpp), elaborado en Visual Paradigm.
 
-El PDF del docente presenta las vistas de contexto, funcional, lógica, desarrollo y despliegue en sus páginas 2 a 6, respectivamente.
+Los diagramas representan la arquitectura de **Agenda Académica Estudiantil**, desarrollada con Java 21, Spring Boot, MongoDB Atlas y desplegada en Render.
 
-## 1. Contexto
-Centro: Agenda Académica. Entidad externa: Estudiante. Dependencia externa: MongoDB Atlas. Flujos separados de solicitudes, respuestas, escritura y lectura. Postman es herramienta de prueba, no actor de dominio ni un frontend construido.
+## 1. Vista de contexto
 
-## 2. Funcional — Componentes UML
-Componentes conceptuales: `AcademicAgendaAPI`, gestión de materias, gestión de actividades, consultas de agenda y persistencia MongoDB. Modelar interfaces o conexiones provistas/requeridas cuando correspondan, sin asignar comportamiento ficticio a componentes. `ActivityManagement` requiere validar materias; consultas de agenda acceden a actividades persistidas.
+![Vista de contexto](https://raw.githubusercontent.com/M1nzutt/agenda-academica-backend/main/docs/uml/Vista%2001%20-%20contexto%20corregida.jpg)
 
-## 3. Lógica — Clases de dominio
-`Subject` (id, name, code, teacher) y `Activity` (id, subjectId, title, description, type, priority, dueDate, status) con asociación 1 ↔ 0..*. Enums `ActivityType`, `Priority`, `ActivityStatus`. No incluir `Student` como entidad persistida porque el código no tiene usuarios. En la asociación, poner `1` cerca de Subject y `0..*` cerca de Activity.
+**Objetivo:** Mostrar cómo interactúa Agenda Académica con los elementos externos.
 
-## 4. Desarrollo — **Diagrama de clases en capas, NO paquetes**
-Organizar visualmente por filas o columnas **Controller, Service, Repository y Model**, pero crear **clases/interfaces UML reales** (no dibujar paquetes en lugar de clases). Las capas son agrupación visual, no clases.
+**Elementos principales:**
+- **Estudiante:** usuario que consulta y administra información académica.
+- **Agenda Académica:** sistema que procesa las solicitudes.
+- **MongoDB Atlas:** servicio externo donde se almacena la información.
 
-**Controller:** `SubjectController`, `ActivityController`, `AgendaController`.
-**Service:** `SubjectService`, `ActivityService`, `AgendaService`.
-**Repository:** interfaces `SubjectRepository` y `ActivityRepository`.
-**Model:** `Subject`, `Activity`, 3 enums.
+**Relaciones:** El estudiante envía solicitudes y recibe respuestas del sistema. Agenda Académica realiza operaciones de lectura y escritura en MongoDB Atlas.
 
-Dependencias de uso con dirección correcta:
-- SubjectController → SubjectService; ActivityController → ActivityService; AgendaController → AgendaService.
-- SubjectService → SubjectRepository y ActivityRepository.
-- ActivityService → ActivityRepository y SubjectRepository.
-- AgendaService → ActivityRepository.
-- Los repositorios están tipados con sus modelos.
+Postman permite realizar las pruebas de la API REST, pero no representa un frontend desarrollado.
 
-No agregar herencia entre capas ni dependencias de Repository hacia Controller. No usar un diagrama de paquetes como sustituto.
+## 2. Vista funcional — Componentes UML
 
-## 5. Despliegue
-Nodos: equipo del evaluador (cliente Postman), Render (contenedor Docker con JAR Spring Boot) y MongoDB Atlas (cluster/BD). Enlaces: HTTPS REST/JSON y MongoDB/TLS. Representar nodos, entornos, artefactos y caminos de comunicación UML de forma coherente con la infraestructura real.
+![Vista funcional](https://raw.githubusercontent.com/M1nzutt/agenda-academica-backend/main/docs/uml/Vista%2002%20-%20funcional.jpg)
 
-## Validación del archivo `.vpp`
-- Abre en Visual Paradigm Community Edition.
-- Contiene los cinco diagramas nombrados.
-- Los elementos y conectores son UML nativos, seleccionables y modificables.
-- Las relaciones conservan sus extremos al mover clases y componentes.
-- Los nombres y dependencias coinciden con el código y esta wiki.
-- Se puede cerrar y volver a abrir sin errores.
+**Objetivo:** Representar los componentes funcionales del sistema y la comunicación entre ellos.
 
-**No marcar los diagramas como entregados hasta verificar el `.vpp`.**
+**Componentes principales:**
+- **AcademicAgendaAPI:** punto de acceso a las funcionalidades.
+- **Gestión de materias:** permite registrar, consultar, actualizar y eliminar materias.
+- **Gestión de actividades:** administra tareas, exámenes y proyectos académicos.
+- **Consulta de agenda:** organiza las actividades y proporciona estadísticas.
+- **Persistencia MongoDB:** permite acceder a la información almacenada.
+
+**Relaciones:** Los componentes se comunican mediante interfaces proporcionadas y requeridas, representadas con la notación UML correspondiente.
+
+La gestión de actividades requiere validar la existencia de las materias. La consulta de agenda utiliza las actividades registradas.
+
+## 3. Vista lógica — Clases de dominio
+
+![Vista lógica](https://raw.githubusercontent.com/M1nzutt/agenda-academica-backend/main/docs/uml/Vista%2003%20-%20logica.jpg)
+
+**Objetivo:** Representar las entidades principales del sistema, sus atributos y relaciones.
+
+### Clase Subject
+
+Representa una materia académica.
+
+**Atributos:**
+- `id`: identificador único.
+- `name`: nombre de la materia.
+- `code`: código académico.
+- `teacher`: nombre del docente.
+
+### Clase Activity
+
+Representa una actividad académica.
+
+**Atributos:**
+- `id`: identificador único.
+- `subjectId`: identificador de la materia asociada.
+- `title`: título de la actividad.
+- `description`: descripción.
+- `type`: tipo de actividad.
+- `priority`: prioridad.
+- `dueDate`: fecha de entrega.
+- `status`: estado.
+
+### Enumeraciones
+
+- **ActivityType:** `TASK`, `EXAM`, `PROJECT`.
+- **Priority:** `LOW`, `MEDIUM`, `HIGH`.
+- **ActivityStatus:** `PENDING`, `IN_PROGRESS`, `COMPLETED`.
+
+**Relación principal:** Una materia puede tener cero o muchas actividades (`0..*`), mientras que cada actividad pertenece a una sola materia (`1`).
+
+No se incluye una clase `Student` como entidad persistente porque el backend actual no administra cuentas de usuario.
+
+## 4. Vista de desarrollo — Diagrama de clases en capas
+
+![Vista de desarrollo](https://raw.githubusercontent.com/M1nzutt/agenda-academica-backend/main/docs/uml/Vista%2004%20-%20desarrollo%20%28Controller%2C%20Service%2C%20Repository%2C%20Model%29.jpg)
+
+**Objetivo:** Mostrar la organización interna del código y las dependencias entre sus clases.
+
+El backend se organiza en cuatro capas.
+
+### Controller
+
+Recibe las solicitudes HTTP y devuelve las respuestas.
+
+- `SubjectController`
+- `ActivityController`
+- `AgendaController`
+
+### Service
+
+Contiene las reglas y operaciones del sistema.
+
+- `SubjectService`
+- `ActivityService`
+- `AgendaService`
+
+### Repository
+
+Permite consultar y almacenar información mediante Spring Data MongoDB.
+
+- `SubjectRepository`
+- `ActivityRepository`
+
+### Model
+
+Representa las entidades y sus tipos de datos.
+
+- `Subject`
+- `Activity`
+- `ActivityType`
+- `Priority`
+- `ActivityStatus`
+
+### Dependencias entre clases
+
+- `SubjectController` → `SubjectService`
+- `ActivityController` → `ActivityService`
+- `AgendaController` → `AgendaService`
+- `SubjectService` → `SubjectRepository`
+- `SubjectService` → `ActivityRepository`
+- `ActivityService` → `ActivityRepository`
+- `ActivityService` → `SubjectRepository`
+- `AgendaService` → `ActivityRepository`
+
+Los repositorios utilizan los modelos correspondientes.
+
+**Regla importante:** Antes de eliminar una materia, `SubjectService` consulta las actividades asociadas. Si existen, la operación se rechaza con HTTP `409 Conflict`.
+
+Las capas representan una organización visual del código. Los elementos del diagrama son clases e interfaces UML, no paquetes.
+
+## 5. Vista de despliegue
+
+![Vista de despliegue](https://raw.githubusercontent.com/M1nzutt/agenda-academica-backend/main/docs/uml/Vista%2005%20-%20despliegue.jpg)
+
+**Objetivo:** Representar la infraestructura donde se ejecuta Agenda Académica.
+
+### Elementos principales
+
+**Cliente Postman**
+- Permite enviar solicitudes HTTP para probar las funcionalidades de la API.
+
+**Render**
+- Aloja el backend de Agenda Académica.
+- Ejecuta la aplicación mediante Docker y Java 21.
+- Contiene el artefacto JAR de Spring Boot.
+
+**MongoDB Atlas**
+- Aloja la base de datos en la nube.
+- Almacena las materias y actividades registradas.
+
+### Conexiones
+
+- **Postman → Render:** solicitudes HTTPS y respuestas JSON.
+- **Render → MongoDB Atlas:** conexión segura mediante MongoDB/TLS.
+- **Artefacto JAR → Entorno Java:** relación de despliegue `«deploy»`.
+
+**Backend desplegado:**
+
+https://agenda-academica-backend-bz64.onrender.com/
+
+Esta arquitectura permite acceder al sistema desde internet sin ejecutarlo localmente.
+
+---
+
+## 6. Verificación y consistencia
+
+Los diagramas representan el funcionamiento del backend y mantienen coherencia con las funcionalidades implementadas.
+
+**Aspectos comprobados:**
+- Creación, consulta, actualización y eliminación de materias.
+- Gestión de actividades académicas.
+- Cambio de estado de actividades.
+- Consulta de agenda y resumen académico.
+- Filtrado de actividades.
+- Validación de datos incorrectos.
+- Respuestas HTTP `400`, `404` y `409`.
+- Despliegue de la API en Render y conexión con MongoDB Atlas.
+
+### Archivos del proyecto
+
+**Proyecto UML editable:**
+
+[[Agenda_Academica.vpp](https://github.com/M1nzutt/agenda-academica-backend/blob/main/docs/Agenda_Academica.vpp)](https://github.com/M1nzutt/agenda-academica-backend/blob/main/docs/Agenda_Academica.vpp)
+
+**Imágenes de las cinco vistas:**
+
+[[Carpeta de diagramas UML](https://github.com/M1nzutt/agenda-academica-backend/tree/main/docs/uml)](https://github.com/M1nzutt/agenda-academica-backend/tree/main/docs/uml)
+
+**Documentación técnica:**
+
+[[DIAGRAMAS_UML.md](https://github.com/M1nzutt/agenda-academica-backend/blob/main/docs/DIAGRAMAS_UML.md)](https://github.com/M1nzutt/agenda-academica-backend/blob/main/docs/DIAGRAMAS_UML.md)
+
+**Repositorio principal:**
+
+[[Agenda Académica Backend](https://github.com/M1nzutt/agenda-academica-backend)](https://github.com/M1nzutt/agenda-academica-backend)
+
+---
+
+## 7. Conclusión
+
+Los cinco diagramas UML permiten comprender Agenda Académica desde diferentes perspectivas:
+
+1. **Contexto:** interacción con elementos externos.
+2. **Funcional:** componentes y servicios del sistema.
+3. **Lógica:** entidades, atributos y relaciones.
+4. **Desarrollo:** clases y organización del código.
+5. **Despliegue:** infraestructura y ejecución de la aplicación.
+
+En conjunto, documentan la arquitectura del sistema y facilitan su comprensión, mantenimiento y sustentación académica.
